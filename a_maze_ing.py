@@ -16,6 +16,7 @@ def main() -> None:
             config.width,
             config.height
         )
+        maze.generate(seed=config.seed)
 
         print("Configuration loaded successfully!")
         print(f"Maze size: {config.width}x{config.height}")

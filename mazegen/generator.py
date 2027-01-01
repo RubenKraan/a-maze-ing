@@ -1,3 +1,6 @@
+import random
+
+
 class MazeGenerator:
     def __init__(self, width: int, height: int) -> None:
 
@@ -64,4 +67,32 @@ class MazeGenerator:
         self.grid[y1][x1] &= ~wall1
         self.grid[y2][x2] &= ~wall2
 
-    def gene
+    def generate(self, seed: int | None = None) -> None:
+        rng = random.Random(seed)
+
+        self.grid = [
+            [15 for _ in range(self.width)]
+            for _ in range(self.height)
+        ]
+
+        start = (0, 0)
+        stack = [start]
+        visited = {start}
+
+        while stack:
+            x, y = stack[-1]
+
+            neighbors = [
+                (nx, ny)
+                for nx, ny in self.get_neighbors(x, y)
+                if (nx, ny) not in visited
+            ]
+
+            if neighbors:
+                nx, ny = rng.choice(neighbors)
+                self.remove_wall(x, y, nx, ny)
+
+                visited.add((nx, ny))
+                stack.append((nx, ny))
+            else:
+                stack.pop()

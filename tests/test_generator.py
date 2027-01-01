@@ -98,3 +98,25 @@ def test_invalid_wall_removal() -> None:
     with pytest.raises(ValueError):
         maze.remove_wall(0, 0, 2, 2)
 
+
+def test_seed_reproducibility() -> None:
+    """The same seed must produce the same maze."""
+    maze1 = MazeGenerator(10, 10)
+    maze2 = MazeGenerator(10, 10)
+
+    maze1.generate(seed=42)
+    maze2.generate(seed=42)
+
+    assert maze1.get_grid() == maze2.get_grid()
+
+
+def test_generate_resets_grid() -> None:
+    """Generating again must reset the maze."""
+    maze = MazeGenerator(10, 10)
+
+    maze.generate(seed=42)
+    first = [row.copy() for row in maze.get_grid()]
+
+    maze.generate(seed=42)
+
+    assert maze.get_grid() == first

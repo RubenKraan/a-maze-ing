@@ -26,14 +26,14 @@ clean:
 
 # Mandatory 42 lint checks
 lint:
-	$(FLAKE8) .
-	$(MYPY) . --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
+	$(FLAKE8) . --exclude=.venv
+	$(MYPY) . --exclude '(^|/)\.venv/' --warn-return-any --warn-unused-ignores --ignore-missing-imports --disallow-untyped-defs --check-untyped-defs
 
 # Optional strict lint checks
 lint-strict:
-	$(FLAKE8) .
-	$(MYPY) . --strict
-
+	$(FLAKE8) . --exclude=.venv
+	$(MYPY) . --exclude '(^|/)\.venv/' --strict
+	
 # Run unit tests
 test:
 	$(PYTHON) -m pytest tests/
