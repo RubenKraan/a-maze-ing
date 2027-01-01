@@ -3,6 +3,7 @@ import sys
 from app.config_parser import parse_config
 from mazegen.generator import MazeGenerator
 
+
 def main() -> None:
     if len(sys.argv) != 2:
         print("Usage: python a_maze_ing.py config.txt")
