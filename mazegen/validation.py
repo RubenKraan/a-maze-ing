@@ -65,7 +65,13 @@ def validate_boundaries(grid: list[list[int]]) -> bool:
     return True
 
 
-def is_connected(grid: list[list[int]]) -> bool:
+def is_connected(
+    grid: list[list[int]],
+    pattern_cells: set[tuple[int, int]] | None = None,
+) -> bool:
+    if pattern_cells is None:
+        pattern_cells = set()
+
     if not validate_walls(grid):
         return False
 
@@ -95,6 +101,9 @@ def is_connected(grid: list[list[int]]) -> bool:
             if not (0 <= nx < width and 0 <= ny < height):
                 continue
 
+            if (nx, ny) in pattern_cells:
+                continue
+
             if grid[y][x] & wall:
                 continue
 
@@ -102,25 +111,42 @@ def is_connected(grid: list[list[int]]) -> bool:
                 visited.add((nx, ny))
                 stack.append((nx, ny))
 
-    return len(visited) == width * height
+    return len(visited) == (
+        width * height - len(pattern_cells)
+    )
 
 
-def is_perfect(grid: list[list[int]]) -> bool:
-    if not is_connected(grid):
+def is_perfect(
+    grid: list[list[int]],
+    pattern_cells: set[tuple[int, int]] | None = None,
+) -> bool:
+    if pattern_cells is None:
+        pattern_cells = set()
+
+    if not is_connected(grid, pattern_cells):
         return False
 
     height = len(grid)
     width = len(grid[0])
+
+    usable_cells = width * height - len(pattern_cells)
     passages = 0
 
     for y in range(height):
         for x in range(width):
+            if (x, y) in pattern_cells:
+                continue
+
             cell = grid[y][x]
 
-            if x < width - 1 and not cell & 2:
-                passages += 1
+            if x < width - 1:
+                if (x + 1, y) not in pattern_cells:
+                    if not (cell & 2):
+                        passages += 1
 
-            if y < height - 1 and not cell & 4:
-                passages += 1
+            if y < height - 1:
+                if (x, y + 1) not in pattern_cells:
+                    if not (cell & 4):
+                        passages += 1
 
-    return passages == width * height - 1
+    return passages == usable_cells - 1

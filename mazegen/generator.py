@@ -1,5 +1,7 @@
 import random
 
+from .pattern import create_pattern
+
 
 class MazeGenerator:
     def __init__(self, width: int, height: int) -> None:
@@ -75,6 +77,11 @@ class MazeGenerator:
             for _ in range(self.height)
         ]
 
+        self.pattern_cells = create_pattern(
+            self.width,
+            self.height
+        )
+
         start = (0, 0)
         stack = [start]
         visited = {start}
@@ -86,6 +93,7 @@ class MazeGenerator:
                 (nx, ny)
                 for nx, ny in self.get_neighbors(x, y)
                 if (nx, ny) not in visited
+                and (nx, ny) not in self.pattern_cells
             ]
 
             if neighbors:

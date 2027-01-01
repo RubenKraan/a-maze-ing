@@ -97,7 +97,7 @@ def test_debug_boundaries() -> None:
             f"Missing EAST at ({width - 1}, {y})"
         )
 
-        
+
 def test_debug_boundaries() -> None:
     """Show which external walls are missing."""
     maze = MazeGenerator(10, 10)
@@ -120,3 +120,25 @@ def test_debug_boundaries() -> None:
 
         if not grid[y][width - 1] & 2:
             print(f"Missing EAST wall at ({width - 1}, {y})")
+
+
+def test_pattern_connectivity() -> None:
+    """Check all usable cells remain connected."""
+    maze = MazeGenerator(20, 15)
+    maze.generate(seed=42)
+
+    assert is_connected(
+        maze.get_grid(),
+        maze.pattern_cells
+    )
+
+
+def test_pattern_perfect() -> None:
+    """Check the maze remains perfect around the pattern."""
+    maze = MazeGenerator(20, 15)
+    maze.generate(seed=42)
+
+    assert is_perfect(
+        maze.get_grid(),
+        maze.pattern_cells
+    )

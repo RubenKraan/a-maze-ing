@@ -1,7 +1,7 @@
 import pytest
 
 from mazegen.generator import MazeGenerator
-
+from mazegen.pattern import create_pattern
 
 def test_grid_dimensions() -> None:
     """Check that the grid has the correct dimensions."""
@@ -120,3 +120,26 @@ def test_generate_resets_grid() -> None:
     maze.generate(seed=42)
 
     assert maze.get_grid() == first
+
+
+
+
+def test_pattern_creation() -> None:
+    """Check that the 42 pattern is generated."""
+    cells = create_pattern(20, 15)
+
+    assert len(cells) > 0
+
+
+def test_pattern_too_small() -> None:
+    """Small mazes cannot contain the pattern."""
+    assert create_pattern(5, 5) == set()
+
+
+def test_pattern_cells_closed() -> None:
+    """All pattern cells must remain fully closed."""
+    maze = MazeGenerator(20, 15)
+    maze.generate(seed=42)
+
+    for x, y in maze.pattern_cells:
+        assert maze.grid[y][x] == 15
