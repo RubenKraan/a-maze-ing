@@ -35,3 +35,92 @@ def validate_walls(grid: list[list[int]]) -> bool:
                     return False
 
     return True
+
+
+def validate_boundaries(grid: list[list[int]]) -> bool:
+    """Check that every external wall is closed."""
+    if not grid or not grid[0]:
+        return False
+
+    height = len(grid)
+    width = len(grid[0])
+
+    if any(len(row) != width for row in grid):
+        return False
+
+    for x in range(width):
+        if not (grid[0][x] & 1):
+            return False
+
+        if not (grid[height - 1][x] & 4):
+            return False
+
+    for y in range(height):
+        if not (grid[y][0] & 8):
+            return False
+
+        if not (grid[y][width - 1] & 2):
+            return False
+
+    return True
+
+
+def is_connected(grid: list[list[int]]) -> bool:
+    if not validate_walls(grid):
+        return False
+
+    if not validate_boundaries(grid):
+        return False
+
+    height = len(grid)
+    width = len(grid[0])
+
+    directions = [
+        (0, -1, 1),
+        (1, 0, 2),
+        (0, 1, 4),
+        (-1, 0, 8),
+    ]
+
+    visited = {(0, 0)}
+    stack = [(0, 0)]
+
+    while stack:
+        x, y = stack.pop()
+
+        for dx, dy, wall in directions:
+            nx = x + dx
+            ny = y + dy
+
+            if not (0 <= nx < width and 0 <= ny < height):
+                continue
+
+            if grid[y][x] & wall:
+                continue
+
+            if (nx, ny) not in visited:
+                visited.add((nx, ny))
+                stack.append((nx, ny))
+
+    return len(visited) == width * height
+
+
+def is_perfect(grid: list[list[int]]) -> bool:
+    if not is_connected(grid):
+        return False
+
+    height = len(grid)
+    width = len(grid[0])
+    passages = 0
+
+    for y in range(height):
+        for x in range(width):
+            cell = grid[y][x]
+
+            if x < width - 1 and not cell & 2:
+                passages += 1
+
+            if y < height - 1 and not cell & 4:
+                passages += 1
+
+    return passages == width * height - 1
