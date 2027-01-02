@@ -3,6 +3,7 @@ import sys
 from app.renderer import render_maze
 from app.config_parser import parse_config
 from mazegen.generator import MazeGenerator
+from mazegen.solver import seek, trace
 from mazegen.validation import (
     validate_walls,
     validate_boundaries,
@@ -25,6 +26,8 @@ def main() -> None:
 
         grid = maze.get_grid()
         pattern_cells = maze.pattern_cells
+        path = seek(grid, config.entry, config.exit)
+        path_cells = trace(config.entry, path)
 
         print("=== A-Maze-ing ===")
         print(f"Size: {config.width}x{config.height}")
@@ -43,6 +46,7 @@ def main() -> None:
             config.entry,
             config.exit,
             pattern_cells,
+            path_cells,
         )
 
         print()

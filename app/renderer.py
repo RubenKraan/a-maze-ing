@@ -1,8 +1,13 @@
+MAGENTA = "\033[35m"
+RESET = "\033[0m"
+
+
 def render_maze(
     grid: list[list[int]],
     entry: tuple[int, int],
     exit_pos: tuple[int, int],
     pattern_cells: set[tuple[int, int]],
+    path_cells: list[tuple[int, int]],
 ) -> None:
     """Display the maze using terminal block characters."""
     height = len(grid)
@@ -26,6 +31,8 @@ def render_maze(
                 canvas[cy][cx] = "E "
             elif (x, y) == exit_pos:
                 canvas[cy][cx] = "X "
+            elif (x, y) in path_cells:
+                canvas[cy][cx] = MAGENTA + "▓▓" + RESET
             else:
                 canvas[cy][cx] = "  "
 
@@ -42,6 +49,11 @@ def render_maze(
 
             if not (cell & 8):
                 canvas[cy][cx - 1] = "  "
+
+    for i in range(len(path_cells) -1):
+        x1, y1 = path_cells[i]
+        x2, y2 = path_cells[i + 1]
+        canvas[y1 + y2 + 1][x1 + x2 + 1] = MAGENTA + "▓▓" + RESET
 
     for row in canvas:
         print("".join(row))
